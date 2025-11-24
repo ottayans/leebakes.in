@@ -1,0 +1,230 @@
+ /* Style for the radio buttons container */
+ .radio-container {
+     display: flex;
+     justify-content: space-around;
+     align-items: center;
+ }
+
+ /* Style for the radio buttons */
+ input[type="radio"] {
+     display: none;
+     /* Hide the default radio button */
+ }
+
+ /* Style for the custom radio buttons */
+ input[type="radio"]+label {
+     display: inline-block;
+     cursor: pointer;
+     text-align: center;
+     position: relative;
+     padding: 10px;
+     border: 2px solid #ccc;
+     border-radius: 8px;
+     transition: background-color 0.3s ease;
+ }
+
+ /* Style for the custom radio buttons when selected */
+ input[type="radio"]:checked+label {
+     background-color: #ffd135;
+     /* Add your desired background color */
+     border-color: #ffd135;
+     /* Add your desired border color */
+     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+     /* Add box shadow */
+ }
+
+ /* Style for the images within the labels */
+ input[type="radio"]+label img {
+     max-width: 100%;
+     /* Make sure the image doesn't exceed the label width */
+     height: auto;
+     margin-bottom: 5px;
+     /* Add some space between the image and text */
+ }
+
+ /* Add this style to your existing styles or create a new style section */
+ .product-flex1 {
+     display: flex;
+
+     margin-bottom: 20px;
+ }
+
+ .con-p {
+     margin-bottom: 5px;
+     font-weight: bold;
+     color: black;
+     /* Color for the label */
+ }
+
+ .quantity-input {
+     display: flex;
+     align-items: center;
+ }
+
+ #decrement,
+ #increment {
+     background-color: #4CAF50;
+     color: white;
+     border: none;
+     padding: 8px 12px;
+     cursor: pointer;
+     font-size: 16px;
+     margin: 0 5px;
+     border-radius: 4px;
+     /* Added border-radius */
+ }
+
+ #quantity {
+     width: 40px;
+     height: 2rem;
+     text-align: center;
+     font-size: 16px;
+     border: 1px solid #ddd;
+     margin: 0 5px;
+     border-radius: 4px;
+ }
+
+ #decrement:hover,
+ #increment:hover {
+     background-color: #45a049;
+ }
+
+ /* Add this style to your existing styles or create a new style section */
+
+
+ div input[type="radio"]+label p {
+     font-weight: bold;
+     /* Added font-weight to bold the text */
+ }
+
+ .f {
+     display: flex;
+     gap: .5rem;
+ }
+
+ .input2 {
+     width: 14.8rem;
+ }
+
+ .but2 {
+     width: 17rem;
+ }
+
+ .product-section {
+     margin-top: 5%;
+     display: flex;
+     flex-wrap: wrap;
+     /* Adds a gap between the sections */
+     padding: 20px;
+
+ }
+
+ .product-image {
+     flex: 1;
+     min-width: 50%;
+
+ }
+
+ .contents {
+     margin: 2%;
+ }
+
+ .main-image {
+     width: 100%;
+     height: 45rem;
+     object-fit: cover;
+     display: block;
+ }
+
+ .product-options {
+     flex: 1;
+     min-width: 50%;
+ }
+
+ .product-options {
+     flex: 1;
+     min-width: 50%;
+     /* Takes up at least 50% of the width */
+ }
+
+ /* Media query for mobile screens */
+ @media screen and (max-width: 768px) {
+     .product-section {
+         flex-direction: column;
+         /* Stack sections vertically on mobile */
+     }
+
+     .product-image,
+     .product-options {
+         min-width: auto;
+         /* Reset min-width to stack sections fully */
+         width: 100%;
+         /* Take full width on mobile */
+     }
+
+     .main-image {
+         width: 100%;
+         height: 20%;
+         object-fit: cover;
+         display: block;
+     }
+ }
+
+ .message-label {
+     font-weight: bold;
+     font-family: 'Montserrat', sans-serif;
+     color: black;
+     margin-top: 20px;
+     display: block;
+     /* Makes the label behave as a block element */
+
+ }
+
+ .message-text {
+     display: block;
+     /* Makes the label behave as a block element */
+     width: 80%;
+     margin-top: 5px;
+     height: 5rem;
+     padding: 0 1rem;
+     border: 2px solid #CCCCCC;
+     border-radius: 11px;
+ }
+
+ .product-buttons {
+     display: flex;
+     margin-top: 5px;
+     /* Ensure buttons are in a row */
+ }
+
+ .product-buttons button a{
+     margin-right: 10px;
+     text-align: center;
+     /* Adjust the margin as needed */
+ }
+
+ .product-button {
+     border-radius: 10px;
+     border: none;
+     margin: 5px;
+     padding: 15px 15px;
+     width: 100%;
+     background-color: #FFD135;
+     font-family: 'Montserrat', sans-serif;
+     font-size: 12px;
+
+
+ }
+ .product-button-in-cart{
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    border-radius: 10px;
+    border: none;
+    width: 100%;
+    margin: 5px;
+    padding: 15px 15px;
+    background-color: #333;
+    color: #ccc;
+    text-decoration: none;
+    text-align: center;
+}

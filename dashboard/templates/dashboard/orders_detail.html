@@ -1,0 +1,189 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+
+
+<div class="container mt-3">
+    <div class="container mt-4">
+        {% if messages %}
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-md-6 offset-md-3">
+                    <ul class="list-unstyled">
+                        {% for message in messages %}
+                        <li class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <h1 class="h2">Order #{{order.pk}}</h1>
+        <hr>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h4>Order Information</h4>
+                <p><strong>Order ID:</strong> {{ order.id }}</p>
+                <p><strong>Created At:</strong> {{ order.created_at }}</p>
+                <p><strong>Delivery Address:</strong> {{ order.address }}</p>
+                <p><strong>Delivery Date:</strong> {{ order.delivery_date }}</p>
+                <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+                <p><strong>Order Status:</strong>
+                    <span class="badge bg-primary">{{ order.get_order_status_display }}</span>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h4>Ordered Items</h4>
+                <ul class="list-group">
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h4>Ordered Items</h4>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Product Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.get_ordered_items %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ item.product_name }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>{{ item.price_id.unit }}</td>
+                                        <td>{{ item.total }}</td>
+                                    </tr>
+                                    {% if item.eggless %}
+                                    <tr>
+                                        <td></td>
+                                        <td colspan="4">
+                                            <span class="text-danger">Product is eggless</span>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if item.message %}
+
+                                    <tr>
+                                        <td></td>
+
+                                        <td colspan="4">
+                                            Message in cake: <span class="text-danger">{{item.message }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </ul>
+            </div>
+        </div>
+        <hr>
+        <div class="justify-content-end d-flex">
+            {% if order.order_status == 'placed' %}
+            <button type="button" class="btn btn-sm btn-primary me-2" data-action="processing">Mark as
+                Processing</button>
+            <button type="button" class="btn btn-sm btn-danger me-2" data-action="decline">Decline Order</button>
+            {% endif %}
+            {% if order.order_status == 'processing' %}
+            <button type="button" class="btn btn-sm btn-primary me-2" data-action="shipped">Mark as Shipped</button>
+            {% endif %}
+            {% if order.order_status == 'shipped' %}
+            <button type="button" class="btn btn-sm btn-primary me-2" data-action="delivered">Mark as Delivered</button>
+            {% endif %}
+        </div>
+
+
+        <div class="modal" id="confirmationModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="confirmationMessage">
+                        <!-- Dynamic content will be placed here -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="confirmAction" class="btn btn-primary">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra-js %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Get all buttons that trigger the modal
+        const modalTriggerButtons = document.querySelectorAll('[data-action]');
+
+        modalTriggerButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                // Get the action from the data attribute
+                const action = button.getAttribute('data-action');
+
+                // Set the action in the modal confirm button
+                document.getElementById('confirmAction').setAttribute('data-action', action);
+
+                // Set custom confirmation message and URL based on action
+                let confirmationMessage = '';
+                let confirmationURL = '';
+                if (action === 'processing') {
+                    confirmationMessage = 'Are you sure you want to mark this order as processing?';
+                    confirmationURL = `{% url 'dashboard:change_order_status' order.pk 'processing' %}`;
+                } else if (action === 'decline') {
+                    confirmationMessage = 'Are you sure you want to decline this order?';
+                    confirmationURL = `{% url 'dashboard:change_order_status' order.pk 'declined' %}`;
+                } else if (action === 'shipped') {
+                    confirmationMessage = 'Are you sure you want to mark this order as shipped?';
+                    confirmationURL = `{% url 'dashboard:change_order_status' order.pk 'shipped' %}`;
+                } else if (action === 'delivered') {
+                    confirmationMessage = 'Are you sure you want to mark this order as delivered?';
+                    confirmationURL = `{% url 'dashboard:change_order_status' order.pk 'delivered' %}`;
+                }
+
+                // Set the custom message in the modal body
+                document.getElementById('confirmationMessage').innerHTML = confirmationMessage;
+
+                // Set the custom URL to the Confirm button
+                document.getElementById('confirmAction').setAttribute('data-url', confirmationURL);
+
+                // Show the modal
+                const confirmationModal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+                confirmationModal.show();
+            });
+        });
+
+        // Listen for click on the confirm button inside the modal
+        document.getElementById('confirmAction').addEventListener('click', function () {
+            // Get the action from the data attribute
+            const action = this.getAttribute('data-action');
+
+            // Get the URL from the data attribute
+            const confirmationURL = this.getAttribute('data-url');
+
+            // Perform action based on the button clicked
+            // Here you can make AJAX requests or perform actions as needed
+            // For example, redirect to the specified URL:
+            window.location.href = confirmationURL;
+
+            // Close the modal
+            const confirmationModal = bootstrap.Modal.getInstance(document.getElementById('confirmationModal'));
+            confirmationModal.hide();
+        });
+    });
+</script>
+{% endblock %}

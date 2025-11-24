@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400&amp;family=Dosis:wght@200&amp;family=Fira+Sans:ital,wght@0,100;0,400;1,400&amp;family=IBM+Plex+Sans&amp;family=Montserrat:wght@100&amp;family=Raleway:wght@100&amp;family=Righteous&amp;family=Roboto:wght@100&amp;family=Source+Sans+3:wght@200&amp;family=Space+Grotesk&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 50px;
+        }
+
+        p {
+            color: #333;
+        }
+
+        .styled-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .styled-table th,
+        .styled-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .styled-table th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+    <img src="https://leebakes.com/static/images/logo.svg">
+    <h1 style="font-family: 'Righteous', sans-serif;">Cake Walk</h1>
+    <p> {{ greetings }}</p>
+    <h1 style="color: #4CAF50;">Your Order Has Been Placed</h1>
+    <p>Thank you for your purchase!</p>
+    <p>Order ID: <strong>{{ order.order_id }}</strong></p>
+    <p>Products Details:</p>
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product Name</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.cart.cartitem_set.all %}
+
+            <tr>
+                <td>#{{forloop.counter}}</td>
+                <td><strong>{{ item.product_name }}</strong></td>
+                <td>X {{item.quantity}}</td>
+            </tr>
+            {% endfor %}
+
+            <!-- You can add more rows following the same structure -->
+        </tbody>
+    </table>
+
+    <p>Estimated Delivery Date: <strong>{{ item.delivery_date }}</strong></p>
+    <p>If you have any questions, please contact our customer support.</p>
+    <p>Visit our <a href="https://leebakes.com/customer_support/">Customer Support</a> for more great deals!</p>
+</body>
+
+</html>

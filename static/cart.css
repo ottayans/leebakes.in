@@ -1,0 +1,150 @@
+.cart-item {
+    width: auto;
+}
+
+.cart-details {
+    width: 40vw;
+}
+
+.cart-message-input {
+    border: 1px solid #333;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.num-block {
+    float: left;
+    width: auto;
+    padding: 15px 30px;
+}
+
+/* skin 1 */
+.skin-1 .num-in {
+    float: left;
+    width: 94px;
+}
+
+.skin-1 .num-in span {
+    display: block;
+    float: left;
+    width: 30px;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+}
+
+.skin-1 .num-in span.dis:before {
+    background-color: #ccc !important;
+}
+
+.skin-1 .num-in input {
+    float: left;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #6E6F7A;
+    border-radius: 5px;
+    color: #000;
+    text-align: center;
+    padding: 0;
+}
+
+.skin-1 .num-in span.minus:before {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 2px;
+    background-color: #00A94F;
+    top: 50%;
+    left: 0;
+}
+
+.skin-1 .num-in span.plus:before,
+.skin-1 .num-in span.plus:after {
+    content: '';
+    position: absolute;
+    right: 0px;
+    width: 15px;
+    height: 2px;
+    background-color: #00A94F;
+    top: 50%;
+}
+
+.skin-1 .num-in span.plus:after {
+    -webkit-transform: rotate(90deg);
+    -ms-transform: rotate(90deg);
+    -o-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+
+.items-section {
+    width: 100%;
+}
+
+.cart-flex1 {
+    display: flex;
+    width: auto;
+    /* Add any other styles you have here */
+}
+
+.image-box {
+    width: 6rem;
+    height: 6rem;
+    text-align: center;
+}
+
+.cart-flex1 img.h_img {
+    height: 6rem;
+    width: auto;
+    object-fit: cover;
+}
+
+.cart-flex1 div {
+    /* Add any other styles for the inner div */
+}
+
+/* Media query for mobile phones */
+@media only screen and (max-width: 768px) {
+
+    /* Adjustments for mobile phones */
+    /* For example: */
+    .flex1 {
+        padding: 5px;
+        /* Remove padding for mobile screens */
+    }
+
+    .cart-details {
+        width: auto;
+    }
+
+    .cart-item {
+        /* Adjust width for mobile screens */
+        width: 100%;
+        /* or any other width suitable for mobile */
+    }
+
+    .cart-flex1 {
+        /* Adjust flex and direction for mobile layout */
+        flex-direction: column;
+        width: auto;
+        /* or any other suitable layout */
+    }
+    .cart {
+        margin-top: 8rem;
+
+    }
+
+    .image-box {
+        /* Adjust image box for mobile layout */
+        width: auto;
+        height: 25vw;
+        text-align: center;
+    }
+
+    .cart-flex1 img.h_img {
+        /* Adjust image size for mobile layout */
+        height: 25vw;
+        width: auto;
+    }
+}

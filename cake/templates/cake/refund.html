@@ -1,0 +1,48 @@
+{% extends 'reg/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Add your custom styles here */
+    /* Example styles */
+    .ftr-p {
+        color: #333;
+        font-size: 16px;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .ftr-important-point {
+        color: #ff0000; /* Red color for important points */
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    
+    .policy-content {
+        max-width: 800px;
+        margin: auto;
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        text-align:center;
+    }
+</style>
+
+<!-- Privacy Policy Section -->
+<div class="policy-content" style="margin-top:4rem; margin-bottom:5rem;">
+    <h1>Cancellation and Refund Policy</h1>
+
+    <p class="ftr-p">
+        Should you decide to cancel your order within 2 days but not later than 12 hours before the scheduled delivery, a refund of 20% will be processed.
+    </p>
+
+    <p class="ftr-important-point">
+        Refunds will not be issued for cancellations on the day of delivery.
+    </p>
+
+    <p class="ftr-important-point">
+        Please note that midnight orders are final and cannot be canceled; consequently, they are ineligible for a refund.
+    </p>
+</div>
+{% endblock content %}

@@ -1,0 +1,149 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-3">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h2 text-end">Products List</h1>
+            <a href="{% url 'dashboard:product_create' %}">
+                <button class="btn btn-primary">Add New Product</button>
+
+            </a>
+        </div>
+        <hr>
+        <!-- Filters -->
+        <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        Filters
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                        <form method="GET" class="mb-3">
+                            <div class="row align-items-end">
+                                <div class="col-md-3">
+                                    <label for="category" class="form-label">Category:</label>
+                                    <select name="category" id="category" class="form-control">
+                                        <option value="">All</option>
+                                        {% for slug in category_options %}
+                                        {% if slug == request.GET.category %}
+                                        <option value="{{ slug }}" selected>{{ slug }}</option>
+                                        {% else %}
+                                        <option value="{{ slug }}">{{ slug }}</option>
+                                        {% endif %} 
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mt-4">
+                                        <button type="submit" class="btn btn-primary">Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <!-- Order List -->
+
+        <table class="table table-bordered table-responsive-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Image</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products_list %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td><img src="{{ product.image.url }}" alt="" class="image-responsive" style="height: 100px;"></td>
+                    <td>{{ product.name }}</td>
+                    <td>
+                        <ul>
+                            {% for price in product.productprice_set.all %}
+                            <li>{{price}}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td>{{ product.category }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'dashboard:product_details' product.slug %}">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip"
+                                data-bs-placement="top" title="Delete"
+                                onclick="if(confirm('Are you sure you want to delete this product?')) { window.location.href = '{% url 'dashboard:product_delete' product.id %}'; }">
+                                <i class="bi bi-trash"></i>
+                            </button>
+
+                            <a href="{% url 'dashboard:product_update' product.slug %}">
+
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </a>
+                        </div>
+
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'dashboard:change_availability' id=product.id %}">
+                          {% csrf_token %}
+                          {% if product.availability_status %}
+                            <input type="hidden" name="availability_status" value="False">
+                            <button type="submit" class="btn btn-danger">Mark as Unavailable</button>
+                          {% else %}
+                            <input type="hidden" name="availability_status" value="True">
+                            <button type="submit" class="btn btn-success">Mark as Available</button>
+                          {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <nav aria-label="Order pagination">
+            <ul class="pagination justify-content-center">
+                {% if products_list.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo;</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ products_list.previous_page_number }}">
+                        {{ products_list.previous_page_number }}</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ products_list.number }}</span>
+                </li>
+                {% if products_list.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ products_list.next_page_number }}">
+                        {{ products_list.next_page_number }}</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ products_list.paginator.num_pages }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "reg/base.html" %}
+{% load static %}
+{% block extra-style %}
+
+<style>
+    /* styles.css */
+    .container {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+
+    .failure {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+
+    h1 {
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    p {
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+{% block title %}Payments {{ status }}{% endblock %}
+
+{% block content %}
+
+{% if status == 'success' %}
+<div class="container success" style="margin-top:4rem;">
+    <h1>Payment Successful!</h1>
+    <p>Thank you for your payment. Your transaction was successful.</p>
+    <p>For any inquiries, please contact our support team.</p>
+</div>
+<script>
+    setTimeout(function () {
+        window.location.href = '/orders'; // Replace '/order' with your actual order page URL
+    }, 5000); // Redirect after 5 seconds (5000 milliseconds)
+</script>
+
+{% else %}
+<div class="container failure">
+    <h1>Payment Failed!</h1>
+    <p>Your transaction was unsuccessful. Please Try again.</p>
+    <p>For any inquiries, please contact our support team.</p>
+</div>
+<script>
+    setTimeout(function () {
+        window.location.href = '/cart'; // Replace '/order' with your actual order page URL
+    }, 5000); // Redirect after 5 seconds (5000 milliseconds)
+</script>
+{% endif %}
+
+{% endblock %}

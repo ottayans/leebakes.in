@@ -1,0 +1,71 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-3">
+    <div class="container mt-4">
+        <h1 class="h2">Customer Feedbacks</h1>
+
+        <!-- Order List -->
+        <table class="table table-bordered table-responsive-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Sl no:</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Found us from</th>
+                    <th scope="col">Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in feedbacks %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.phone_number }}</td>
+                    <td>{{ item.how_did_you_find_us }}</td>
+                    <td>{{ item.message }}</td>
+                    
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <p class="alert alert-info m-2 text-center"> No Data found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <nav aria-label="Order pagination">
+            <ul class="pagination justify-content-center">
+                {% if feedbacks.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo;</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ feedbacks.previous_page_number }}">
+                        {{ feedbacks.previous_page_number }}
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ feedbacks.number }}</span>
+                </li>
+                {% if feedbacks.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ feedbacks.next_page_number }}">
+                        {{ feedbacks.next_page_number }}
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ feedbacks.paginator.num_pages }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+</div>
+{% endblock %}

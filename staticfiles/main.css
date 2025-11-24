@@ -1,0 +1,154 @@
+.sec5{
+    margin-top: 3rem;
+    padding: 3rem 0;
+    background-color: #FFE281;
+
+}
+.sec5-p{
+   
+    font-weight: 800;
+}
+
+@media only screen and (max-width:480px){
+
+    /* userprofile */
+
+    .div1 {
+        margin-top: 5rem; 
+        margin-left: 0rem; 
+        margin-bottom: 0rem; 
+    }
+    .userdiv1 {
+        display: none;
+    }
+    .user-div {
+        border-left:none;
+    }
+    /* contacpage */
+
+    .con-in {
+        width: 18rem; 
+    }
+    .sel {
+        width: 20rem !important; 
+    }
+    .con-flex1 {
+        display: block;
+    }
+
+
+    /* singleproduct */
+
+    .product-flex {
+        display: block;
+        text-align: center;
+    }
+  
+    .prdct-p {
+        text-align: center;
+    }
+    .prdct-font1{
+        text-align: center;
+    }
+
+
+    /* order */
+
+    .cart-card1 {
+        border-radius: 1rem;
+        box-shadow: 4px 3px 4px 3px rgba(99, 98, 98, 0.1);
+        width: 0;
+    }
+  
+    .C1 {
+        padding: 1rem;
+        width: auto;
+    }
+    .cart-flex2 {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    .cart-in {
+        width: 15rem;
+    }
+    .cart-font1{
+        text-align: center;
+    }
+    .cart-quan {
+        font-size: 1rem;
+    }
+    .s_y{
+        text-align: center;
+    }
+    
+    /* .cart-in2{
+      
+    }
+     */
+    
+
+
+}
+
+@media only screen and (max-width:800px){
+        /* userprofile */
+
+    .main1 {
+        display: block;
+    }
+
+    .div1 {
+        margin-top: 5rem; 
+        margin-left: 0rem; 
+        margin-bottom: 0rem; 
+    }
+    .userdiv1 {
+        display: none;
+    }
+    .user-div {
+        border-left:none;
+    }
+
+      /* contacpage */
+
+      .con-in {
+        width: 18rem fit-content;
+        overflow-y: hidden; 
+    }
+    .sel {
+        width: 20rem !important; 
+    }
+    /* .con-flex1 {
+        display: block;
+    } */
+
+    /* order */
+
+   
+  
+    .C1 {
+        padding: 1rem;
+        width: auto;
+    }
+    .cart-flex2 {
+        display: flex;
+
+        justify-content: space-between;
+    }
+    .cart-in {
+        width: 15rem;
+    }
+    .cart-font1{
+        text-align: center;
+    }
+    .cart-quan {
+        font-size: 1rem;
+    }
+    .s_y{
+        text-align: center;
+    }
+    
+    /* .cart-in2{
+    } */
+}

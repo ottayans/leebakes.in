@@ -1,0 +1,42 @@
+<!-- order_page.html -->
+
+{% extends "reg/base.html" %}
+
+{% block title %}Cake Walk | Order Page{% endblock %}
+
+{% block content %}
+    <section class="sign-sec">
+        <div class="log-div" style="border-radius:3rem;box-shadow: 0px 5px 10px  rgba(151, 151, 151, 0.5);width: 23rem;text-align:center;">
+            <h1 class="h1 width" style="text-align:center;">Your Order</h1>
+
+            {% comment %} <div class="a">
+                <p style="font-family: 'Source Sans 3';font-weight:600;text-align:center;">Order ID: {{ order.id }}</p>
+                <p style="font-family: 'Source Sans 3';font-weight:600;text-align:center;">Status: {{ order.status }}</p>
+            </div> {% endcomment %}
+
+            <!-- Display order details, products, quantity, etc. -->
+            
+            <form method="post" action="{% url 'cart:place_order' %}">
+                {% csrf_token %}
+
+                <h3 style="font-family: 'Source Sans 3';font-size:18px;font-weight:1000;text-align:center;">Select Payment Method:</h3>
+                <div>
+                    <label style="font-family: 'Source Sans 3';font-weight:600;">
+                        <input type="radio" name="payment_method" value="cash_on_delivery" required>
+                        Cash on Delivery
+                    </label>
+                </div>
+                {% comment %} <div>
+                    <label style="font-family: 'Source Sans 3';font-weight:600;">
+                        <input type="radio" name="payment_method" value="online_payment" required>
+                        Online Payment
+                    </label>
+                </div> {% endcomment %}
+
+                
+
+                <button type="submit" class="h1 log-bt a margin">Place Order</button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "reg/base.html" %}
+
+{% block title %}Cake Walk | Login Page{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+    .log-sec {
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        margin-bottom: 5rem;
+        margin-right: 10rem;
+    }
+
+    .non-field-errors {
+        margin-top: 10px;
+        /* Adjust spacing */
+    }
+
+    .error-list {
+        list-style: none;
+        /* Remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+    .error-list li {
+        color: red;
+        /* Change the error message color */
+        font-size: 14px;
+        /* Adjust font size */
+        /* Add more styling as needed */
+    }
+</style>
+<section class="log-sec" style="margin-top:-6rem;">
+    <div class="log-div">
+        <h1 class="h1">Login</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="a">
+                <label class="log-label">Email address</label>
+                {{ login_form.username }}
+                {% if login_form.errors.username %}
+                <p class="error-message">{{ login_form.errors.username }}</p>
+                {% endif %}
+            </div>
+            <div class="a">
+                <label class="log-label ">Password</label>
+                {{ login_form.password }}
+                {% if login_form.errors.password %}
+                <p class="error-message">{{ login_form.errors.password }}</p>
+                {% endif %}
+            </div>
+            {% if login_form.non_field_errors %}
+            <div class="non-field-errors">
+                <ul class="error-list">
+                    {% for error in login_form.non_field_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <div>
+                <button type="submit" class="h1 log-bt a">Login</button>
+            </div>
+        </form>
+        <div class="sign-flex">
+            <p class="sign-font">Don't have an account?&nbsp;&nbsp;<span><a href="{% url 'cake:signup' %}" class="log">Create one</a></span></p>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

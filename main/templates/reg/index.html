@@ -1,0 +1,103 @@
+{% extends "reg/base.html" %}
+{% load static %}
+
+<title>{% block title %}Cake Walk  Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now! LeeBakes {% endblock %}</title>
+{% block seo-head %}
+<meta name="keywords" content="cakes online, muffins for sale, buy popsicles, gourmet bakery, cake shop online">
+<meta name="robots" content="index, follow">
+<meta name="author" content="LeeBakes">
+<meta property="og:title" content="LeeBakes: Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now!">
+<meta property="og:description" content="Discover a delectable array of cakes, muffins, and popsicles at LeeBakes! Satisfy your sweet cravings with our irresistible treats. Order online for delightful flavors and delightful moments.">
+<meta property="og:image" content="{% static 'images/logo.svg' %}">
+<meta property="og:url" content="https://leebakes.com/">
+
+<!-- Twitter Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LeeBakes: Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now!">
+<meta name="twitter:description" content="Discover a delectable array of cakes, muffins, and popsicles at LeeBakes! Satisfy your sweet cravings with our irresistible treats. Order online for delightful flavors and delightful moments.">
+<meta name="twitter:image" content="{% static 'images/logo.svg' %}">
+
+    <!-- Canonical Tag -->
+<link rel="canonical" href="https://leebakes.com/">
+{% endblock %}
+{% block content %}
+<section class="sec2">
+    <div class="sec2-flex">
+        <div>
+            <h1 class="sec1-h1">The Most Delicious<br> Cakes in Kerala</h1>
+            <p class="sec1-p">The Most Beautiful and tasty Cakes in Kerala and All Type of<br> Cakes Available in Our
+                Shop</p>
+            <a href="{% url 'main:product' %}" class="sec1-button">Order Now</a>
+        </div>
+        <div>
+            <img src="{% static 'images/Union.svg' %}" class="sec1-img">
+            <img src="{% static 'images/cake.png' %}">
+        </div>
+    </div>
+</section>
+<section class="med1">
+    <div class="med2">
+        <div class="med3_1">
+            <img src="{% static 'images/Union.svg' %}" class="sec1-img">
+            <img class="med3" src="{% static 'images/image 1.svg' %}">
+        </div>
+        <div>
+            <h1 class="sec1-h1">The Most Delicious<br> Cakes in Kerala</h1>
+            <p class="p1">The Most Beautiful and tasty Cakes in Kerala and All Type ofCakes Available in Our Shop</p>
+        </div>
+        <div class="b1">
+            <a href="{% url 'main:product' %}" class="sec1-button">Order Now</a>
+        </div>
+    </div>
+</section>
+<section>
+    <h2 class="sec2-h2">Category</h2>
+    <div class="sec2-flex">
+        {% for category in categories %}
+        <div class="sec2-round" style="background-image: url('{{ category.image.url }}');">
+            <a href="{% url 'main:product' %}" class="category-link" data-category="{{ category.category_name }}" style="text-decoration:none;color:white;">
+                <div class="category-overlay">
+                    <h3 class="sec2-h3">{{ category.category_name }}</h3>
+                    <p class="sec2-p">{{ category.description }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>    
+</section>
+<section class="sec3">
+    <div>
+        <div class="sec3-flex" style="padding-top: 4rem;">
+            <img class="M" src="{% static 'images/Star 2.svg' %}">
+            <h1 class="sec3-h1">Why people love Cake Walk cakes</h1>
+            <img class="M" src="{% static 'images/Star 2.svg' %}">
+        </div>
+     
+        <p class="sec3-p">Cake Walk made a stunning unicorn cake for my daughter’s party. Rainbow layers and a cute fondant<br> unicorn. My daughter was thrilled. The cake was yummy and moist. Cake Walk is the best!</p>
+        <p class="pp">Cake Walk made a stunning unicorn cake for my daughter’s party. Rainbow layers and a cute fondant unicorn. My daughter was thrilled. The cake was yummy and moist. Cake Walk is the best!</p>
+        <h6 class="sec3-h6">- Mary</h6>
+    </div>
+</section>
+<section class="sec4">
+
+    <h1 class="sec4-h1">Best Selling</h1>
+   
+    <div class="sec4-div sec4-flex">
+        {% for product in products %}
+        <a href="{% url 'main:product' %}" class="nav-link">{{ product.name }}</a>
+        {% endfor %}
+    </div>
+
+</section>
+<section class="sec5" style="text-align:center;">
+    <h1 class="sec4-h1">About Us</h1>
+    <p class="sec5-p" style="padding:0rem 3rem;">
+        Welcome to Leena's Cakewalk, where passion meets precision in the art of baking. Founded in 2019 in Kochi by Leena Balagopal,<br> our journey began with a profound childhood love for creating exquisite baked goods.<br> At Leena's Cakewalk, we pride ourselves on an extensive assortment of meticulously handcrafted confections.<br><br>
+    
+        Our menu encompasses a wide range of indulgences, from classic favorites like cupcakes, pastries, and brownies<br> to artisanal creations such as Cake Pops, Cake Sickles, and Cake Jars.<br> We specialize in expertly designed fondant and photo-printed cakes, catering to bespoke themes and personalized requests.<br><br>
+    
+        Every creation, whether a themed marvel or a customized masterpiece, is a testament to our commitment to quality, creativity, and customer satisfaction.<br> Delight in the taste of perfection with our offerings and allow us to elevate your celebrations with our artistry and flavors.
+    </p>
+    
+</section>
+{% endblock %}

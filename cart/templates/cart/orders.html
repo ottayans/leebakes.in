@@ -1,0 +1,210 @@
+{% extends "reg/base.html" %}
+{% load static %}
+
+{% block extra-style %}
+<link rel="stylesheet" href="{% static 'checkout.css' %}">
+<style>
+    /* Add your custom styles here */
+    .checkout-heading {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    .order-items {
+        border: 1px solid #ccc;
+        margin-bottom: 20px;
+        padding: 10px;
+    }
+
+    .order-item {
+        display: flex;
+        margin-bottom: 10px;
+    }
+
+    .order-item img {
+        width: 100px;
+        height: 100px;
+        margin-right: 20px;
+    }
+
+    .item-details {
+        flex: 1;
+    }
+
+    .item-name {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .item-quantity {
+        color: #666;
+    }
+
+    .small {
+        margin-left: 20%;
+        margin-right: 20%;
+    }
+
+    .item-name small {
+        font-size: 12px;
+        color: #888;
+    }
+
+    .empty {
+        color: #333;
+        text-align: center;
+        font-weight: bolder;
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+    }
+
+    /* Success message */
+    .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+
+    /* Error message */
+    .alert-error,
+    .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+
+    /* Info message */
+    .alert-info {
+        color: #0c5460;
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+    }
+
+    /* Warning message */
+    .alert-warning {
+        color: #856404;
+        background-color: #fff3cd;
+        border-color: #ffeeba;
+    }
+
+    /* Add more styles as needed */
+
+    @media only screen and (max-width:800px){
+    .small{
+        margin-left: 2%;
+        margin-right: 2%;
+        font-size:10px;
+    }
+    }
+    @media only screen and (max-width:480px){
+        .small{
+            margin-left: 2%;
+            margin-right: 2%;
+            font-size:10px;
+        } 
+
+    }
+</style>
+{% endblock %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div id="app" style="overflow-y:hidden;">
+    <h2 class="checkout-headding">My Orders</h2>
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}" role="alert">
+        {{ message }}
+    </div>
+    {% endfor %}
+    <h3>Current Orders</h3>
+    {% for order in current %}
+    <h3>Order # {{order.pk}}</h3>
+    <div class="order-items small">
+        {% for item in order.cart.cartitem_set.all %}
+        <div class="order-item">
+            <img src="{{item.product.image.url}}" alt="Item 1">
+            <div class="item-details">
+                <p class="item-name">{{item.product_name |title}}</p>
+                {% if item.message %}
+                Decoration: <small>{{item.message }}</small>
+                {% endif %}
+                <p class="item-quantity">Quantity: {{item.quantity}}</p>
+
+            </div>
+            <div class="item-details">
+                <p class="item-name">
+                    {% if item.eggless %}
+                    Item will be eggless
+                    {% else %}
+                    Item have egg in it
+                    {% endif %}
+                </p>
+                <p class="item-name">Deleivery Date: <b>{{order.delivery_date}}</b></p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+        <p class="item-name" style="color: #0b34e9; text-align: center;">
+            Payment: {{order.get_payment_method_display}}
+            ₹{{order.cart.subtotal}} <br>
+            Status: <b>{{order.order_status}}
+        </p>
+
+
+        <!-- Add more order items as needed -->
+    </div>
+
+    {% empty %}
+    <p class="empty">No orders found</p>
+    {% endfor %}
+
+    {% if old %}
+    <h3 style="margin-top:2%">Previous Orders</h3>
+    <hr>
+
+    {% for order in old %}
+    <div class="order-items">
+        {% for item in order.cart.cartitem_set.all %}
+        <div class="order-item">
+            <img src="{{item.product.image.url}}" alt="Item 1">
+            <div class="item-details">
+                <p class="item-name">{{item.product_name |title}}</p>
+                {% if item.message %}
+                Decoration: <small>{{item.message }}</small>
+                {% endif %}
+                <p class="item-quantity">Quantity: {{item.quantity}}</p>
+
+            </div>
+            <div class="item-details">
+                <p class="item-name">
+                    {% if item.eggless %}
+                    Item will be eggless
+                    {% else %}
+                    Item have egg in it
+                    {% endif %}
+                </p>
+            </div>
+
+        </div>
+        {% endfor %}
+        <p class="item-name" style="color: #0b34e9; text-align: center;">
+            Payment: {{order.get_payment_method_display}}
+            ₹{{order.cart.subtotal}} <br>
+            Status: <b>{{order.order_status}}
+        </p>
+        {% empty %}
+        <p class="empty">No orders found</p>
+        <!-- Add more order items as needed -->
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

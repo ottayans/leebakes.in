@@ -1,0 +1,42 @@
+{% extends "reg/base.html" %}
+
+{% block title %}Cake Walk | Order Confirmation{% endblock %}
+
+{% block content %}
+  <div class="container" style="text-align: center; margin-top: 5rem;">
+
+    <h1 class="order-heading" style=" font-weight: bold; color: #333;">Order Confirmation</h1>
+
+    <div class="order-details" style="margin-top: 2rem; padding: 2rem; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); background-color: #fff;">
+
+      <p style="font-weight: 800; font-size: 1.2em;">Thank you for your order!</p>
+      <p style="font-weight: 800; font-size: 1.2em;">Your order details:</p>
+
+      <ul class="order-summary" style="list-style: none; padding: 0; text-align: left; margin-top: 1.5rem;">
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Order ID:</strong> {{ order.id }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">User:</strong> {{ order.user.username }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Total Price:</strong> ₹{{ order.total_amount }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Payment Method:</strong> {{ order.get_payment_method_display }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Status:</strong> {{ order.get_order_status_display }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Order Date:</strong> {{ order.created_at }}</li>
+        <li><strong style="font-family: 'Source Sans 3'; color: #555;">Delivery Date:</strong> {{ order.delivery_date }}</li>
+      </ul>
+
+      <h3 class="ordered-items-heading" style=" margin-top: 20px;">Ordered Items:</h3>
+      <ul class="ordered-items-list" style="list-style: none; padding: 0; text-align: left; margin-top: 10px;">
+        {% comment %} {% for item in ordered_items %} {% endcomment %}
+          <li style="border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-top: 10px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+            <strong style="font-family: 'Source Sans 3';">Product:</strong> {{ order.item_names }}<br>
+            {% comment %} <strong style="font-family: 'Source Sans 3';">Quantity:</strong> {{ order.quantity }} | {% endcomment %}
+            <strong style="font-family: 'Source Sans 3';">Price:</strong> ₹{{ order.total_amount }}<br>
+            <strong style="font-family: 'Source Sans 3';">Delivery Date:</strong> {{ order.delivery_date }}
+          </li>
+        {% comment %} {% endfor %} {% endcomment %}
+      </ul>
+
+    </div>
+
+    <!-- You can customize this page with additional information, links, etc. -->
+
+  </div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "reg/base.html" %}
+
+{% load static %}
+
+<title>{% block title %}{{product.name |title}} Buy from CakeWal - Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now! LeeBakes {% endblock %}</title>
+{% block seo-head %}
+<meta name="keywords" content="{{product.name |title}} cakes online, muffins for sale, buy popsicles, gourmet bakery, cake shop online">
+<meta name="robots" content="{{product.name}} page, follow">
+<meta name="author" content="LeeBakes">
+<meta property="og:title" content="{{product.name |title}} Buy from CakeWal ">
+<meta property="og:description" content="{{product.description}}">
+<meta property="og:image" content="{{ product.image.url }}">
+<meta property="og:url" content="https://leebakes.com/">
+
+<!-- Twitter Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{product.name |title}} Buy from CakeWal Buy now">
+<meta name="twitter:description" content="{{product.description}}">
+<meta name="twitter:image" content="{{ product.image.url }}">
+
+    <!-- Canonical Tag -->
+<link rel="canonical" href="https://leebakes.com/">
+{% endblock %}
+{% block extra-style %}
+<link rel="stylesheet" href="{% static 'product.css' %}">
+
+{% endblock %}
+
+{% block content %}
+<style>
+    .f {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .stock{
+        background:#B22222;
+        color:white;
+        width:8rem;
+        text-align:center;
+        border-radius:.5rem;
+        padding:.5rem;
+    }
+</style>
+<section class="product-section">
+    <div class="product-image">
+        <div class="contents">
+            <img class="main-image" src="{{ product.image.url }}" alt="">
+            <div class="product-flex">
+                {% for image in product.productimage_set.all %}
+                <img src="{{ image.image.url }}" alt="" class="prdct-img"
+                    style="height: 6rem;width:6rem;border-radius:.5rem;">
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+    <div class="product-options">
+        <div class="contents">
+            <form method="post" onsubmit="addToCart(); return false;" id="cart-form">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <h1 class="prdct-font1">{{ product.name }}</h1>
+                {% with product_price=product.productprice_set.first %}
+                <h3 class="prdct-p" id="price-display">₹ {{ product_price.price }}</h3>
+                {% endwith %}
+                {% if product.availability_status %}
+                <p class="con-p">Please check delivert available in your location before adding item</p>
+
+                <div class="delivery-check">
+                    <input type="text" id="pincode" placeholder="Enter Pincode">
+                    <button type="button" onclick="checkDelivery()">Check Delivery</button>
+                </div>
+                <b class="con-p" id="deliveryStatus"></b>
+
+                <h4 style="text-align: start;" class="con-p">Pick an upgrade</h4>
+           
+
+                <div class="f">
+                    {% for price in product.productprice_set.all %}
+                    <input {% if is_in_cart %} 
+                        {% if in_cart_item.price_id_id ==  price.id %}
+                        checked
+                        {% endif %}
+                    {% else %} {% if forloop.first %}checked{% endif %} {% endif %}
+                        type="radio" id="cake{{ forloop.counter }}" name="price_id" value="{{ price.id }}"
+                        onchange="updatePrice({{ price.price }})">
+                    <label for="cake{{ forloop.counter }}" style="display:flex;gap:.5rem;width: 11rem;">
+                        <img src="{{ product.image.url }}" alt="{{ price.unit }} - {{ price.price }}"
+                            style="height: 5rem; width: 5rem;border-radius:.5rem; object-fit: scale-down;"><br>
+                        <div>
+                            <p class="con-p">₹{{ price.price }}</p>
+                            <p class="con-p">{{ price.unit }}</p>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="product-flex1" style="flex-direction: column;">
+                    <label for="quantity" class="con-p" style="margin-top:1rem;">Select Quantity:</label>
+                    <div class="quantity-input">
+                        <button id="decrement" type="button">-</button>
+                        <input type="number" id="quantity" name="quantity" value="{{in_cart_item.quantity}}" min="1">
+                        <button id="increment" type="button">+</button>
+                    </div>
+                </div>
+                <br>
+                <label for="eggless" class="con-p">
+                    <span>
+                        <input {% if in_cart_item.eggless %} checked {% endif %} type="checkbox" name="eggless"
+                            id="eggless">
+                    </span>
+                    Do you want it be eggless? (+ ₹200)
+                </label>
+                <br>
+                <label class="message-label" for="message">Personalize your cake with a custom message
+                    (Optional)</label>
+                <textarea placeholder="Personalize your cake with a custom message." class="message-text "
+                    name="message" id="message">{{in_cart_item.message}}</textarea>
+
+               
+                <div class="product-buttons">
+                 
+                    <button id="add-to-cart-btn" class="product-button" type="submit" class="">Add to Cart</button>
+                    
+                    <a href="{% url 'cart:cart' %}" id="product-in-cart-btn" class="product-button-in-cart"
+                        style="background-color: #333; color: #fff;" type="button" class="">View in
+                        Cart</button>
+                    </a>
+                    <button onclick="buyNow();" id="buyNowBtn"  data-cart-url="{% url 'cart:cart' %}" type="button" class="product-button">Buy Now</button>
+                  
+                   
+                </div>
+
+
+            </form>
+            {% else %}
+            <p class="sec4-h4 stock">Out Of Stock</p>
+            {% endif %}
+            <div>
+                <h2 style="text-align: start;">Description</h2>
+                <hr>
+                <p style="font-weight:bolder;">{{ product.description }}</p>
+            </div>
+        </div>
+    </div>
+    
+</section>
+{% if related_products %}
+
+<section class="sec4" style="margin-top: 6rem; margin-bottom: 2rem;">
+    <h1 class="sec4-h1">Related Products</h1>
+    <div class="sec4-flex">
+        {% for product in related_products %}
+        <div>
+            <a href="{% url 'main:single' product.slug %}">
+
+                <img src="{{ product.image.url }}" alt="Related Product Image"
+                    style="height:12rem;width:12rem; border-radius:.5rem; object-fit: cover;">
+            </a>
+
+            <p class="sec4-p">{{ product.name }}</p>
+            {% with product_price=product.productprice_set.first %}
+            <p class="sec4-h4">₹ {{ product_price.price }}</p>
+            {% endwith %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+<script>
+    function isValidIndianPincode(pincode) {
+  // Regular expression to match the Indian PIN code pattern (6 digits)
+  const pincodeRegex = /^[1-9][0-9]{5}$/;
+
+  return pincodeRegex.test(pincode);
+}
+ function checkDelivery() {
+        const pincode = document.getElementById("pincode").value;
+        const deliveryStatusElement = document.getElementById("deliveryStatus");
+        deliveryStatusElement.innerText = " ";
+
+        const isValidPincode = isValidIndianPincode(pincode);
+        if (!isValidPincode) { 
+            deliveryStatusElement.innerText = "please enter a valid pincode";
+            deliveryStatusElement.style.color = "red"
+            return
+        }
+
+        const csrftoken = getCookie('csrftoken');
+        // Make an API call to check delivery
+        fetch("{% url  'api:delivery_check' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken 
+            },
+            body: JSON.stringify({
+                pin_code: pincode,
+            }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            deliveryStatusElement.innerText = data.message;
+            if (data.status === true) {
+                // If delivery available, you might trigger an update call
+                deliveryStatusElement.style.color="green"; // Call to update delivery status
+            } else {
+                deliveryStatusElement.style.color="red"; // Call to update delivery status
+
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    function updatePrice(price) {
+        // Update the price displayed in the <h3> element
+        document.getElementById('price-display').innerText = '₹ ' + price;
+    }
+
+    const addToCartButton = document.getElementById('add-to-cart-btn')
+    const productInCartButton = document.getElementById('product-in-cart-btn')
+    let isInCart = "{{is_in_cart}}" === 'True';
+    productInCartButton.style.display = "none"; // Show the "Product in Cart" button
+
+    if (isInCart) {
+        addToCartButton.innerText = "Update Cart"
+        productInCartButton.style.display = "block"; // Show the "Product in Cart" button
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        var decrementButton = document.getElementById('decrement');
+        var incrementButton = document.getElementById('increment');
+        var quantityInput = document.getElementById('quantity');
+
+        decrementButton.addEventListener('click', function () {
+            decreaseQuantity();
+        });
+
+        incrementButton.addEventListener('click', function () {
+            increaseQuantity();
+        });
+
+        function decreaseQuantity() {
+            var currentValue = parseInt(quantityInput.value, 10);
+            if (currentValue > 1) {
+                quantityInput.value = currentValue - 1;
+            }
+        }
+
+        function increaseQuantity() {
+            var currentValue = parseInt(quantityInput.value, 10);
+            quantityInput.value = currentValue + 1;
+        }
+    });
+    function isValidDateFormat(dateString) {
+        const regExp = /^\d{4}-\d{2}-\d{2}$/;
+        return regExp.test(dateString);
+    }
+    async function buyNow() {
+    try {
+        await addToCart();
+        const cartUrl = document.getElementById('buyNowBtn').dataset.cartUrl;
+        // Redirect to the cart URL
+        window.location.href = cartUrl;
+    } catch (error) {
+        console.error('Error while adding to cart:', error);
+        // Handle error if needed
+    }
+}
+    //  add to cart
+
+    function addToCart() {
+        const csrftoken = getCookie('csrftoken'); // Function to retrieve the CSRF token from cookies
+        const product_id = document.querySelector('input[name="product_id"]').value;
+        const price_id = document.querySelector('input[name="price_id"]:checked').value;
+        const quantity = document.querySelector('input[name="quantity"]').value;
+        const eggless = document.getElementById('eggless').checked;
+        const message = document.getElementById('message').value;
+
+        // Data to be sent in the request body
+        const data = {
+            product: product_id,
+            price: price_id,
+            quantity: parseInt(quantity),
+            eggless: eggless,
+            message: message
+        };
+        fetch("{% url 'api:add_to_cart'%}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken // Include the CSRF token in the request headers
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById("global-cart-count").innerText = data.items_count
+                console.log('Item added to cart:', data);
+                productInCartButton.style.display = "block"; // Show the "Product in Cart" button
+                addToCartButton.innerText = "Update Cart"
+
+                // Optionally update UI to reflect changes
+                notyf.success('Cart updated!');
+
+            })
+            .catch(error => {
+                // Handle error
+                console.error('There was a problem adding the item to the cart:', error);
+                notyf.error('There was a problem adding the item to the cart:');
+
+            });
+    }
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+
+</script>
+<script>
+
+</script>
+{% endblock %}

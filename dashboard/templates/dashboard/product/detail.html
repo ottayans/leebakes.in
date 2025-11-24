@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-6">
+            <!-- First Section: Product Details -->
+            <div class="mb-4">
+                <h2>{{ product.name }}</h2>
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3">
+                <p>{{ product.description }}</p>
+                <p><strong>Category:</strong> {{ product.category }}</p>
+            </div>
+
+            <!-- Third Section: Extra Images -->
+        </div>
+
+        <div class="col-lg-6">
+            <!-- Second Section: Prices List -->
+            <div class="mb-4">
+                <h4>Prices</h4>
+                <ul class="list-group">
+                    {% for product_price in product.productprice_set.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ product_price.unit }} - ₹{{ product_price.price }}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">No prices available.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="mt-5 col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    Extra Images
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for product_image in product.productimage_set.all %}
+                        <div class="col-md-2">
+                            <div class="image-container row align-items-center">
+                                <div class="col-12">
+                                    <img src="{{ product_image.image.url }}" alt="{{ product.name }}"
+                                        class="img-thumbnail me-2" style="width: 150px;">
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-md-12">
+                            <p>No extra images available.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

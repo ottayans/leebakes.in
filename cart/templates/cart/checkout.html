@@ -1,0 +1,447 @@
+{% extends "reg/base.html" %}
+{% load static %}
+
+{% block extra-style %}
+<link rel="stylesheet" href="{% static 'checkout.css' %}">
+<script src="https://unpkg.com/vue@3.0.0-rc.5/dist/vue.global.prod.js"></script>
+<!-- <script src="https://unpkg.com/axios@1.1.2/dist/axios.min.js"></script><style> -->
+<style>
+    [v-cloak] {
+        display: none !important;
+    }
+
+    .popup-content {
+        width: 25rem;
+    }
+
+    input[type="text"] {
+        width: 24rem;
+    }
+
+    button[type="submit"] {
+        padding: 10px 20px;
+        background-color: #ffd135;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        width: 11rem;
+    }
+
+    .close {
+        margin-left: 3rem;
+        width: 11rem;
+    }
+
+    @media only screen and (max-width:480px) {
+
+        .popup-content {
+            width: 18rem;
+        }
+
+
+        input[type="text"] {
+            width: 17rem;
+        }
+
+        .close {
+
+            width: 7rem;
+        }
+
+        button[type="submit"] {
+
+            width: 8rem;
+        }
+    }
+
+    @media only screen and (max-width:800px) {
+        .popup-content {
+            width: 18rem;
+        }
+
+        input[type="text"] {
+            width: 17rem;
+        }
+
+        .close {
+
+            width: 7rem;
+        }
+
+        button[type="submit"] {
+
+            width: 8rem;
+        }
+
+    }
+</style>
+{% endblock %}
+{% block title %}Checkout | CakeWalk{% endblock %}
+
+{% block content %}
+<div id="app">
+    <h2 class="checkout-headding">Checkout</h2>
+
+    <div class="checkout-container">
+        <div class="checkout-left">
+            <div class="collapsible-section" @click="showDeliveryDate=true">
+                <h3>1. Select Delivery Date</h3>
+                <p class="selected-display" v-if="deliveryDate"> <b>[[formattedDate(deliveryDate)]] Selected</b></p>
+                <div v-show="deliveryDate===null" class="selected-display">
+                    <p class="error-message" v-if="deliveryDateErorrMessage">Please select a delivery date</p>
+                </div>
+                <div class="collapsible-section-content" v-if="showDeliveryDate">
+                    <div class="date-picker-container">
+                        <input type="date" v-model="deliveryDate" :min="minDate">
+                    </div> <!-- Other date-related fields if needed -->
+                </div>
+            </div>
+            <div class="collapsible-section" @click="showAddress=true">
+                <h3>2. Select Address</h3>
+                <p class="selected-display" v-if="selectedAddressDiaplay" v-html="selectedAddressDiaplay"> </p>
+                <p class="selected-display" v-if="selectedAddressDiaplay"> <b>Selected</b></p>
+                <p class="selected-indicator" style="text-align: center; display: none;"><b>Selected</b></p>
+                <div v-show="selectedAddress===null" class="selected-display">
+                    <p class="error-message" v-if="addressErrorMessage">Please select a delivery address</p>
+                </div>
+                <div class="collapsible-section-content" v-if="showAddress">
+                    <p class="error-message" v-if="addressErrorMessage" v-text="addressErrorMessage"></p>
+                    <div class="address-list">
+                        {% for address in user.address_set.all %}
+                        <label class="address-card" for="address{{ address.id }}" id="address-{{ address.id }}">
+                            <div class="card">
+                                <input type="radio" class="address-radio" id="address{{ address.id }}" name="address"
+                                    v-model="selectedAddress" value={{address.id}}
+                                    @change="updateSelectedAddressDisplay('{{ address |linebreaks }}', '{{address.shipping_charge}}')">
+                                <div class="card-content">
+                                    {{ address |linebreaks }}
+                                    <button @click="handleDeleteButtonClick('{{address.id}}')">
+                                        <i style="color: red;">Delete</i>
+                                    </button>
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                        <a class="new-address" @click="showAddressForm = true">Add new address</a>
+                    </div>
+                </div>
+            </div>
+            <div class="collapsible-section" @click="showReview=true">
+                <h3>3. Review Your Order</h3>
+                <div class="collapsible-section-content" v-if="showReview">
+
+                    <div class="order-items">
+                        {% for item in current_cart.cartitem_set.all %}
+                        <div class="order-item">
+                            <img src="{{item.product.image.url}}" alt="Item 1">
+                            <div class="item-details">
+                                <p class="item-name">{{item.product_name |title}}</p>
+                                {% if item.message %}
+                                Decoration: <small>{{item.message }}</small>
+                                {% endif %}
+                                <p class="item-quantity">Quantity: {{item.quantity}}</p>
+                            </div>
+                            <div class="item-details">
+                                <p class="item-name">
+                                    {% if item.eggless %}
+                                    Item will be eggless
+                                    {% else %}
+                                    Item have egg in it
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Add more order items as needed -->
+                    </div>
+                    <button id="submit-button" class="palce-order-btn  summary-display" @click="confirmOrder">
+                        <span>Place Order</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="checkout-right" style="margin-bottom: 20px;">
+            <div class="cart-card C1">
+                <div class="cart-flex2">
+                    <h2 class="cart-h2">Order Summary</h2>
+                </div>
+                {% for item in cart.cartitem_set.all %}
+                <div class="cart-flex2">
+                    <h4 class="cart-label card-p">{{item.product_name}}</h4>
+                    <h4 class="cart-label card-p" id="subtotal">₹ {{item.total}}</h4>
+                </div>
+                {% endfor %}
+                <div class="cart-style " style="margin-top: 2px;">
+                    <div class="cart-flex2">
+                        <h4 class="cart-label card-p">Subtotal</h4>
+                        <h4 class="cart-label card-p" id="subtotal">₹ {{cart.total}}</h4>
+                    </div>
+                    <div class="cart-flex2">
+                        <h4 class="cart-label card-p">Shipping</h4>
+                        <h4 class="cart-label card-p">₹ [[shippingCharge]]</h4>
+                    </div>
+                </div>
+                <div class="product-flex1">
+                    <button id="submit-button" class="cart-bt cart-label summary-display">
+                        <span>Total ₹ [[grandTotal]] (Tax incl.)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="popup" v-if="showAddressForm">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h3>Add New Address</h3>
+                <button @click="showAddressForm = false">X</button>
+            </div>
+            <!-- Form for adding a new address -->
+            <!-- Your form fields here -->
+            <!-- For example: -->
+            <div class="popup-form">
+                <form @submit.prevent="addAddress">
+                    <label for="name">Name:</label>
+                    <input type="text" required v-model="newAddress.name" required><br>
+
+                    <label for="addressLine1">Address Line 1:</label>
+                    <input type="text" required v-model="newAddress.address_line_1" required><br>
+
+                    <label for="addressLine2">Address Line 2:</label>
+                    <input type="text" required v-model="newAddress.address_line_2"><br>
+
+                    <label for="addressLine2">Phone:</label>
+                    <input type="text" pattern="\b\d{10}\b" title="Please enter a valid Indian Phone number (10 digits)"  required v-model="newAddress.phone"><br>
+
+
+                    <label for="landmark">landmark:</label>
+                    <input type="text" v-model="newAddress.landmark"><br>
+
+
+                    <label for="pin">Pin code:</label>
+                    <input type="text" required pattern="\b\d{6}\b" title="Please enter a valid Indian PIN code (6 digits)"
+                        v-model="newAddress.pin_code"><br>
+
+
+                    <label for="city">City:</label>
+                    <input type="text" required v-model="newAddress.city"><br>
+
+
+                    <label for="addressLine2">district:</label>
+                    <input type="text" v-model="newAddress.district" disabled><br>
+
+                    <!-- Other address fields: phone, landmark, pin_code, city, district -->
+                    <button type="submit" :disable="addressSaveLoading" v-text="addressSaveLoading? 'Saving....' : 'Add Addres'"></button>
+                    <button @click="showAddressForm = false" class="close">Close</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <form id="hiddenForm" method="post" action="{% url 'cart:place_order' %}">
+        {% csrf_token %}
+        <input type="hidden" id="addressInput" name="address" value="">
+        <input type="hidden" id="paymentMethodInput" name="payment_method" value="">
+        <input type="hidden" id="deliveryDateInput" name="delivery_date" value="">
+        <button type="submit" id="submitButton" style="display: none;"></button>
+    </form>
+</div>
+<script>
+    const app = Vue.createApp({
+        el: '#app',
+        delimiters: ['[[', ']]'],
+        data() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 2);
+            const tomorrowFormatted = tomorrow.toISOString().split('T')[0];
+            return {
+                shippingCharge: "Please select delivery address",
+                selectedAddress: null,
+                selectedAddressDiaplay: null,
+                addressSaveLoading: false,
+                showDeliveryDate: true,
+                showAddress: false,
+                showReview: false,
+                showAddressForm: false,
+                newAddress: {
+                    name: '',
+                    address_line_1: '',
+                    address_line_2: '',
+                    phone: '',
+                    landmark: '',
+                    pin_code: '',
+                    city: '',
+                    district: 'Ernakulam',
+                },
+                addressErrorMessage: null,
+                paymentMethodErrorMessage: null,
+                deliveryDate: tomorrowFormatted,
+                minDate: tomorrowFormatted// Set minDate to today's date
+            }
+        },
+        watch: {
+            showDeliveryDate(newValue) {
+                if (newValue) {
+                    this.showAddress = false;
+                    this.showReview = false;
+                }
+            },
+            showAddress(newValue) {
+                if (newValue) {
+                    this.showDeliveryDate = false;
+                    this.showReview = false;
+                }
+            },
+
+            showReview(newValue) {
+                if (newValue) {
+                    this.showDeliveryDate = false;
+                    this.showAddress = false;
+                }
+            },
+        },
+        computed: {
+            grandTotal: function () {
+                let shippingCharge = 0
+                if (this.shippingCharge === "Please select delivery address") {
+
+                } else {
+                    shippingCharge = parseFloat(this.shippingCharge)
+                }
+                // Calculate the grand total based on some logic using this.items
+                return parseFloat('{{cart.total}}') + shippingCharge;
+            }
+        },
+        methods: {
+            deleteAddress(addressId) {
+                // Show a confirmation dialog before deleting
+                const confirmDelete = confirm("Are you sure you want to delete this address?");
+                if (!confirmDelete) {
+                    return; // Do nothing if user cancels
+                }
+
+                fetch(`{% url  'api:address_delete' 0 %}`.replace(0, addressId), {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Ensure you have access to the CSRF token here
+                    }
+                }).then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to delete address');
+                    }
+                    const deletedAddressLabel = document.getElementById(`address-${addressId}`);
+                    if (deletedAddressLabel) {
+                        deletedAddressLabel.remove(); // Remove the label element associated with the deleted address
+                    }
+
+                }).catch(error => {
+                    console.error('Error deleting address:', error);
+                    // Handle error scenario, show error message, etc.
+                });
+            },
+
+            // Function to handle delete button click
+            handleDeleteButtonClick(addressId) {
+                // Call the deleteAddress method passing the address ID
+                this.deleteAddress(addressId);
+            },
+            addAddress() {
+                this.addressSaveLoading = true
+                fetch("{% url 'api:address' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Ensure you have access to the CSRF token here
+                    },
+                    body: JSON.stringify(this.newAddress)
+                }).then(response => {
+                    if (!response.ok) {
+                        
+                        this.addressSaveLoading = false
+                    }
+                    return response.json();
+                }).then(data => {
+                    console.log(data)
+                    console.log('Address added:', data);
+                    notyf.success('Address added successfully:');
+                    this.newAddress = {
+                        name: '',
+                        address_line_1: '',
+                        address_line_2: '',
+                        phone: '',
+                        landmark: '',
+                        pin_code: '',
+                        city: '',
+                        district: 'Ernakulam',
+                        // Other address fields
+                    }
+                    this.showAddressForm = false
+                    location.reload()
+                    // add new address in address list
+                }).catch(error => {
+                    this.addressSaveLoading = false
+                    console.error('Error:', error);
+                    notyf.error('External Error Please try after sometime');
+                });
+            },
+            formattedDate(date) {
+                const parts = date.split('-');
+                const formattedDate = `${parts[2]} - ${parts[1]} - ${parts[0]}`; // Rearrange parts for MMDDYYYY format
+                return formattedDate;
+            },
+            updateSelectedAddressDisplay(address, shipping_charge) {
+                this.shippingCharge = shipping_charge
+                this.selectedAddressDiaplay = address; // Update selectedAddressDisplay with the selected address
+            },
+            addNewAddress() {
+                this.showAddressForm = false;
+            },
+            confirmOrder() {
+
+                if (this.selectedAddress === null) {
+
+                    this.showAddress = true
+                    this.addressErrorMessage = "plaese select a delivery address"
+                    swal({
+                        text: "Plaese select a delivery Address",
+                        icon: "error",
+                    });
+                    return
+                }
+
+                swal({
+                    title: "Confirm?",
+                    text: "This order will be placed!",
+                    icon: "warning",
+                    buttons: true,
+                })
+                    .then((confirm) => {
+                        if (confirm) {
+                            this.placeOrder()
+                        } else {
+                            swal("Cancelled");
+                        }
+                    });
+            },
+            placeOrder() {
+                const selectedAddress = this.selectedAddress;
+                const deliveryDate = this.deliveryDate;
+
+                // Set values for the hidden input fields
+                document.getElementById('addressInput').value = selectedAddress;
+                document.getElementById('paymentMethodInput').value = "online";
+                document.getElementById('deliveryDateInput').value = deliveryDate;
+
+                // Trigger a click event on the submit button
+                const submitButton = document.getElementById('submitButton');
+                submitButton.click();
+            }
+        },
+    });
+    app.mount('#app');
+</script>
+{% endblock %}

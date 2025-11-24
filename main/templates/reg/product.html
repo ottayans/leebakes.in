@@ -1,0 +1,181 @@
+{% extends "reg/base.html" %}
+{% load static %}
+{% block title %}Cake Walk | Products Page{% endblock %}
+
+{% block seo-head %}
+<meta name="keywords" content="cakes online, muffins for sale, buy popsicles, gourmet bakery, cake shop online">
+<meta name="robots" content="index, follow">
+<meta name="author" content="LeeBakes">
+<meta property="og:title" content="LeeBakes: Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now!">
+<meta property="og:description" content="Discover a delectable array of cakes, muffins, and popsicles at LeeBakes! Satisfy your sweet cravings with our irresistible treats. Order online for delightful flavors and delightful moments.">
+<meta property="og:image" content="{% static 'images/logo.svg' %}">
+<meta property="og:url" content="https://leebakes.com/">
+
+<!-- Twitter Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LeeBakes: Indulge in Delicious Online Cake, Muffins, and Popsicles | Order Now!">
+<meta name="twitter:description" content="Discover a delectable array of cakes, muffins, and popsicles at LeeBakes! Satisfy your sweet cravings with our irresistible treats. Order online for delightful flavors and delightful moments.">
+<meta name="twitter:image" content="{% static 'images/logo.svg' %}">
+
+    <!-- Canonical Tag -->
+<link rel="canonical" href="https://leebakes.com/">
+{% endblock %}
+
+{% block content %}
+<style>
+    .product-item {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .product-item img {
+        width: 12rem;
+        height: 12rem;
+        border-radius: 0.5rem;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .product-item::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+       
+        opacity: 0; /* Initially transparent */
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .product-item:hover::before {
+        opacity: 1; /* Fully visible on hover */
+    }
+
+    .product-item:hover img {
+        transform: scale(1.1);
+    }
+    /* Additional style for the category dropdown on mobile */
+    #category-dropdown {
+        display: none;
+    }
+    #category{
+        display:block;
+    }
+    @media only screen and (max-width:800px) {
+        .prdct-flex {
+            display: none;
+        }
+
+        #category-dropdown {
+            display: block;
+            
+        }
+        #category{
+            display:none;
+        }
+    }
+    @media only screen and (max-width:480px) {
+        .prdct-flex {
+            display: none;
+        }
+
+        #category-dropdown {
+            display: block;
+            
+        }
+        #category{
+            display:none;
+        }
+    }
+    
+</style>    
+<section class="prdct-sec" id="category">
+    <div class="prdct-flex">
+        <h1 class="sec1-h1" id="category-title">All </h1>
+        
+        <div class="prdct-flex">
+            <a href="{% url 'main:product' %}" class="prdct-font" data-category="All">All</a>
+            {% for category in categories %}
+                <a href="{% url 'main:product' %}" class="prdct-font" data-category="{{ category.category_name }}">{{ category.category_name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<section class="prdct-flex" id="category-dropdown" style="margin-top:10rem;">
+    <select id="category-select" class="prdct-font" style="border: none;">
+        <option value="All" style="border: none;">All</option>
+        {% for category in categories %}
+            <option value="{{ category.category_name }}" style="border: none;">{{ category.category_name }}</option>
+        {% endfor %}
+    </select>
+</section>
+<section style="margin: 5rem;" id="product-list">
+    <div class="sec4-flex">
+        {% for product in products %}
+            {% if product.availability_status %}
+                <div class="product-item" data-category="{{ product.category.category_name }}">
+                    <a href="{% url 'main:single' product.slug %}">
+                        <img src="{{ product.image.url }}" style="height: 12rem; width: 12rem; border-radius: 0.5rem; object-fit: cover;" alt="{{ product.name }}">
+                    </a>
+                    <div class="product-details">
+                        <p class="sec4-p">{{ product.name }}</p>
+                        {% with product_price=product.productprice_set.first %}
+                            <p class="sec4-h4">₹ {{ product_price.price }}</p>
+                        {% endwith %}
+                    </div>
+                </div>
+                {% comment %} {% empty %}
+                <p>No products available</p> {% endcomment %}
+            {% else %}  
+                <div class="product-item" data-category="{{ product.category.category_name }}">
+                    <a href="{% url 'main:single' product.slug %}">
+                        <img src="{{ product.image.url }}" style="height: 12rem; width: 12rem; border-radius: 0.5rem; object-fit: cover;" alt="{{ product.name }}">
+                    </a>
+                    <div class="product-details">
+                        <p class="sec4-p">{{ product.name }}</p>
+                        {% comment %} {% with product_price=product.productprice_set.first %} {% endcomment %}
+                            <p class="sec4-h4">Out Of Stock</p>
+                        {% comment %} {% endwith %} {% endcomment %}
+                    </div>
+                </div> 
+            {% endif %}     
+        {% endfor %}
+    </div>
+</section>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function changeCategory(newTitle, selectedCategory) {
+            document.getElementById("category-title").textContent = newTitle;
+
+            const productItems = document.querySelectorAll(".product-item");
+            productItems.forEach(item => {
+                const itemCategory = item.getAttribute("data-category").toLowerCase();
+                if (selectedCategory.toLowerCase() === "all" || itemCategory === selectedCategory.toLowerCase()) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        }
+
+        function handleCategoryClick(event) {
+            event.preventDefault();
+            const category = event.target.getAttribute("data-category");
+            changeCategory(category, category);
+        }
+
+        const categoryLinks = document.querySelectorAll(".prdct-font");
+        categoryLinks.forEach(link => {
+            link.addEventListener("click", handleCategoryClick);
+        });
+
+        // Trigger a change event on the category select on page load
+        const categorySelect = document.getElementById("category-select");
+        categorySelect.addEventListener("change", function () {
+            const selectedCategory = categorySelect.value;
+            changeCategory(selectedCategory, selectedCategory);
+        });
+    });
+</script>
+
+{% endblock %}

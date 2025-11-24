@@ -1,0 +1,54 @@
+{% extends "reg/base.html" %}
+
+{% block title %}Cake Walk | SignUp Page{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+    .sign-sec{
+        display: grid;
+        justify-content: center;
+        /* height: 150vh; */
+        margin-bottom: 5rem;
+        margin-right: 11rem;
+    }
+</style>
+    <section class="sign-sec">
+        <div class="log-div">
+            <h1 class="h1 width">Let’s get you started</h1>
+            <form method="POST" action="{% url 'cake:signup' %}">
+                {% csrf_token %}
+                <div class="a">
+                    <label class="log-label ">Full name</label>
+                    {{ form.full_name }}
+                </div>
+                <div class="a">
+                    <label class="log-label ">Email address</label>
+                    {{ form.username }}
+                </div>
+                <div class="a">
+                    <label class="log-label ">Phone number</label>
+                    {{ form.phone_number }}
+                </div>
+                <div class="a">
+                    <label class="log-label ">Create password</label>
+                    {{ form.password }}
+                    <p class="sign-p width">Password must contain a minimum of 8 characters</p>
+                    <p class="sign-p width">Password must contain at least one symbol e.g. @, !</p>
+                </div>
+                <div class="a">
+                    <label class="log-label ">Confirm password</label>
+                    {{ form.confirm_password }}
+                </div>
+               
+                <div>
+                    <button type="submit" class="h1 log-bt a margin">Sign Up</button>
+                </div>
+                <div class="sign-flex">
+                    <p class="sign-font">Already a user?&nbsp;&nbsp;<span><a href="{% url 'cake:log_in' %}" class="log">Login</a></span></p>
+                </div>
+            </form>
+        </div>
+        
+    </section>
+{% endblock %}       

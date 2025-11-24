@@ -1,0 +1,86 @@
+<!-- product_form.html -->
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-3">
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header">
+                Create Product
+            </div>
+            <div class="card-body">
+                
+                <form method="post" enctype="multipart/form-data">
+                    
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="mb-3 col-md-6">
+                            {{ form.category.label_tag }}
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <div class="text-danger">{{ form.category.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            {{ form.name.label_tag }}
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="text-danger">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            {{ form.unit.label_tag }}
+                            {{ form.unit }}
+                            {% if form.unit.errors %}
+                            <div class="text-danger">{{ form.unit.errors }}</div>
+                            {% endif %}
+                            <!-- Display price for 1 kg -->
+                            {% if form.price_per_kg.value %}
+                                <p>Price for 1 kg: {{ form.price_per_kg.value }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            {{ form.price.label_tag }}
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                            <div class="text-danger">{{ form.price.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Checkbox for generating price variants -->
+                        <div class="mb-3 col-md-12">
+                            {{ form.generate_price_variants.label_tag }}
+                            {{ form.generate_price_variants }}
+                        </div>
+
+                        <div class="mb-3 col-md-12">
+                            {{ form.image.label_tag }}
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                            <div class="text-danger">{{ form.image.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if form.non_field_errors %}
+                        <div class="errorlist">
+                            <ul>
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">Create Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

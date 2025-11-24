@@ -1,0 +1,188 @@
+{% extends "reg/base.html" %}
+
+{% block title %}Cake Walk | Contact Page{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+    @media only screen and (max-width: 1024px) {
+        .border {
+            top: 15rem;
+            left: 55rem;
+            
+        }
+    }
+    
+    .border{
+        position: absolute;
+        top: 15rem;
+        left: auto;
+        background-color: #FFD135;
+        border: none;
+        border-radius: 0rem 3rem 3rem 0rem;
+        height: 41rem;
+        width: 27rem;
+        margin-left: 2rem;
+    }
+   
+    .con-flex1{
+        display: flex;
+        justify-content: center;
+        gap: 5.5rem;
+    }
+    .messages {
+        margin: 10px 0;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .messages .success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+
+    .messages .info {
+        background-color: #cce5ff;
+        border-color: #b8daff;
+        color: #004085;
+    }
+
+    .messages .warning {
+        background-color: #fff3cd;
+        border-color: #ffeeba;
+        color: #856404;
+    }
+
+    .messages .error {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+    @media only screen and (max-width:480px){
+        .con-sec{
+            margin: 6rem 4rem;
+            margin-left: 3.4rem;
+        }
+        .con-flex {
+            margin-left:-1rem;
+
+        }
+        .con-bt{
+            margin-left: 1.5rem;
+        }
+        .con-in {
+            width: 18rem; 
+        }
+        .con-flex1 {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .con-p1{
+            font-size:11px;
+        } 
+    }
+    @media only screen and (max-width:800px){
+        /* userprofile */
+
+    
+    .con-in {
+        width: 18rem;
+       
+        overflow-y: hidden; 
+    }
+    .con-bt{
+        width:90%;
+        }
+        {% comment %} #map{
+            margin: -2rem;
+        } {% endcomment %}
+    .con-flex1 {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;  
+            
+    } 
+    .con-p1{
+        font-size:11px;
+    }      
+}
+</style>
+<section class="con-sec">
+    <div class="con-flex">
+        <div>
+            <h1 class="con-font">Get in<span class="con-font1">Touch</span></h1>
+            <p class="con-p">We'd love to hear from you! If you have any questions, inquiries, <br>or if you just want to say hello, feel free to reach out to us.<br> Our team is here to assist you.</p>
+            {% comment %} {% if messages %}
+            <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+            {% endif %} {% endcomment %}
+            <form method="post" action="{% url 'cake:contact' %}" >
+                {% csrf_token %}
+                <div class="con-mar">
+                   
+                    {{ form.name }}
+                </div>
+                <div class="con-mar">
+                    
+                    {{ form.email }}
+                </div>
+                <div class="con-mar">
+                    
+                    {{ form.phone_number }}
+                </div>
+                <div class="con-mar">
+                   
+                    {{ form.how_did_you_find_us }}
+                </div>
+                <div class="con-mar">
+                   
+                    {{ form.message }}
+                </div>
+                
+                <button type="submit" class="con-bt B1" style="margin-top: 2rem;">SEND</button>
+                
+            </form>
+            <div class="con-flex1" style="margin-top: 2rem;">
+                <div class="con-flex1">
+                    <img src="images/2.svg" alt="">
+                    <div>
+                        <h5 class="con-font2">PHONE</h5>
+                        <a href="tel:+919745334656" class="con-p1" >+91 9745334656</a>
+                    </div>
+                </div>
+                <div class="con-flex1 EE1">
+                    <img src="images/3.svg" alt="">
+                    <div>
+                        <h5 class="con-font2">EMAIL</h5>
+                        <a href="mailto:leenabalagopal@gmail.com" class="con-p1">Leenabalagopal@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div id="map">
+            <div class="border"></div> 
+            {% comment %} <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.538938097529!2d106.81223107785343!3d-6.192388377796653!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f79cf7858835%3A0xaf6e1a646a61bf2a!2sKebon%20kacang%2042!5e0!3m2!1sen!2sin!4v1698387642110!5m2!1sen!2sin"></iframe> {% endcomment %}
+            <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3929.545446001089!2d76.31067277503081!3d9.971724490132273!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwNTgnMTguMiJOIDc2wrAxOCc0Ny43IkU!5e0!3m2!1sen!2sin!4v1701241927079!5m2!1sen!2sin" height="550" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="con-img"></iframe>
+            
+        </div>
+    </div>
+</section>
+{% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

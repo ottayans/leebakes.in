@@ -1,0 +1,266 @@
+{% extends "reg/base.html" %}
+{% load static %}
+
+{% block title %}Cart | CakeWalk{% endblock %}
+
+{% block content %}
+{% block extra-style %}
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+<link rel="stylesheet" href="{% static 'product.css' %}">
+<link rel="stylesheet" href="{% static 'cart.css' %}">
+<style>
+    .cart-flex1{
+        display: flex;
+        justify-content: space-evenly;
+        gap: 2rem;
+        padding: 1rem;
+        align-items: center;
+        
+    }
+</style>
+{% endblock %}
+<section class="cart" id="app" style="margin-top:5rem;">
+
+    <div class="cart-flex flex1">
+        <div class="items-section">
+            <div>
+                <a href="{% url 'main:product' %}" class="cart-font1">
+                    <span class="material-symbols-outlined">
+                        arrow_back_ios
+                    </span>
+                    <span>Continue Shopping</span>
+                </a>
+            </div>
+
+            <hr style="margin-top: 1.5rem;">
+            <div class="s_y" style="margin-top: 2rem;">
+                <h3 class="cart-font1">Shopping cart</h3>
+                <p class="cart-font2">You have {{ cart.cartitem_set.all.count }} items in your cart</p>
+            </div>
+            <div v-for="item in items" :key="item.id" class="cart-flex1 cart-card1 cart-item">
+                <div class="image-box">
+                    <img class="h_img" :src="item.image">
+                </div>
+                <div>
+                    <h3 class="cart-font1 c"> [[item.product_name]] </h3>
+                    <label for="message{{forloop.counter}}"> 
+                        <input type="text" name="message" v-model="item.message" class="cart-message-input" placeholder="Cake Decoration">
+                    </label>
+                    <br>
+                </div>
+                <label for="eggless" class="">
+                    <input v-model="item.eggless" type="checkbox" name="Eggless" id="eggless">
+                    Eggless? (+ ₹200)
+                </label>
+                <div class="num-block skin-1">
+                    <div class="num-in">
+                        <span class="minus dis" @click="decrement(item)"></span>
+                        <input type="text" class="in-num" v-model="item.quantity" readonly="">
+                        <span class="plus" @click="increment(item)"></span>
+                    </div>
+                </div>
+
+                <!-- Set default value to 1 -->
+                <h3 class="" id="price-display-{{ item.id }}">₹ [[getTotal(item)]]</h3>
+                </h5>
+                <a href="#" @click="confirmDelete(item)">
+                    <img src="{% static 'images/Trash Can.svg' %}">
+                </a>
+            </div>
+            {% if cart.cartitem_set.all.count %}
+            <div style="margin-top:3rem;">
+                <a href="{% url 'cart:checkout' %}" id="Proceed to Buy">
+                    <button class="product-button a margin con-p del">
+                        Proceed to
+                        Buy
+                    </button></a>
+            </div>
+            {% else %}
+            <div style="margin-top:3rem;">
+                <a href="{% url 'main:product' %}" class="product-button a margin con-p del">Continue shoping</a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="cart-card C1 cart-details">
+            <div class="cart-flex2">
+                <h2 class="cart-h2">Cart Details</h2>
+            </div>
+            <div class="cart-style card-p" style="margin-top: 2px;">
+                <div class="cart-flex2">
+                    <h4 class="cart-label card-p">Subtotal</h4>
+                    <h4 class="cart-label card-p" id="subtotal">₹ [[subtotal]]</h4>
+                </div>
+                <div class="cart-flex2">
+                    <h4 class="cart-label card-p">Total (Tax incl.)</h4>
+                    <h4 class="cart-label card-p" id="total">₹ [[total]]</h4>
+                </div>
+            </div>
+            <div class="cart-style card-p" style="margin-top: 2px;">
+                <h4 class="cart-label card-p">* Shipping charge added after selecting address</h4>
+            </div>
+            <div id="card-errors" role="alert"></div>
+            <div class="product-flex1">
+                <button id="submit-button" :disable="loading" class="cart-bt cart-label" onclick="redirectToCheckout()"
+                    style="color: black; width: 100%;">
+                    <span>Proceed to Buy ₹ [[subtotal]]</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function redirectToCheckout() {
+        // Replace the URL with your desired checkout URL
+        window.location.href = "{% url 'cart:checkout' %}";
+    }
+    let cartItems = {{ cart.cart_data| safe }}
+    const app = Vue.createApp({
+        delimiters: ['[[', ']]'], // Change delimiters to [[ and ]]
+        data() {
+            return {
+                items: cartItems,
+                debounceTimer: null,
+                loading: false,
+
+            }
+        },
+        watch: {
+            items: {
+                handler(newVal) {
+                    // Iterate through items and call addToCart for each changed item
+                    newVal.forEach(item => {
+                        this.debounceAddToCart(item); // Call addToCart function with the updated item
+                    });
+                },
+                deep: true // Watch for changes deeply inside the objects in the array
+            }
+        },
+        computed: {
+            subtotal() {
+                let subtotal = 0;
+                this.items.forEach(item => {
+                    let price = parseFloat(item.price);
+                    if (item.eggless) {
+                        price += 200;
+                    }
+                    subtotal += parseInt(item.quantity) * price;
+                });
+                return subtotal.toFixed(2);
+            },
+            total() {
+                const shippingCharge = 0; // Assuming a fixed shipping charge
+                return (parseFloat(this.subtotal) + shippingCharge).toFixed(2);
+            }
+        },
+        methods: {
+            confirmDelete(item) {
+                if (confirm('Are you sure you want to delete this item?')) {
+                    this.deleteItem(item);
+                }
+            },
+            deleteItem(item) {
+                // Here you can perform the API call to delete the item
+                // Use fetch or any library to send a DELETE request to your API endpoint
+                // You can access item.id or any unique identifier to specify the item to delete
+                const csrftoken = this.getCookie('csrftoken');
+
+                // Example of how you might perform the deletion
+                fetch(`/api/v1/cart/item/${item.id}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    // Add headers or body payload if needed
+                })
+                    .then(response => {
+                        // Handle the success response or update the UI accordingly
+                        console.log('Item deleted successfully:', response);
+
+                        // Now, remove the item from your Vue data items array to update the UI
+                        const index = this.items.findIndex(i => i.id === item.id);
+                        if (index !== -1) {
+                            this.items.splice(index, 1); // Remove the item from the array
+                        }
+                    })
+                    .catch(error => {
+                        // Handle errors or show error messages
+                        console.error('Error deleting item:', error);
+                    });
+            },
+            debounceAddToCart(item) {
+                clearTimeout(this.debounceTimer); // Clear previous timeout
+                this.debounceTimer = setTimeout(() => {
+                    this.updateCart(item); // Call addToCart function after the delay
+                }, 500); // Set your desired delay time in milliseconds (e.g., 500ms)
+            },
+            getTotal(item) {
+                let price = parseFloat(item.price)
+                if (item.eggless) price += 200
+                const total = parseInt(item.quantity) * price;
+                return total.toFixed(2);
+            },
+            decrement(item) {
+                if (item.quantity > 1) {
+                    item.quantity--; // Decrement the quantity if it's greater than 1
+                }
+            },
+            increment(item) {
+                item.quantity++; // Increment the quantity
+            },
+            updateCart(item) {
+                this.loading = true
+                const csrftoken = this.getCookie('csrftoken');
+                const data = {
+                    product: item.product_id,
+                    price: item.price_id,
+                    quantity: parseInt(item.quantity),
+                    eggless: item.eggless,
+                    message: item.message
+                };
+
+                fetch("{% url 'api:add_to_cart'%}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(data)
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        this.$emit('item-added', data.items_count); // Emit event to update cart count in parent component
+                        console.log('Item added to cart:', data);
+                        notyf.success('Cart updated!');
+                        this.loading = false
+
+                        // Update UI or any other logic here
+                    })
+                    .catch(error => {
+                        console.error('There was a problem adding the item to the cart:', error);
+                        notyf.error('There was a problem adding the item to the cart:');
+                        // Handle errors or show error messages
+                        this.loading = false
+
+                    });
+            },
+            getCookie(name) {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+            }
+
+        },
+
+    });
+
+    app.mount('#app');
+</script>
+{% endblock %}

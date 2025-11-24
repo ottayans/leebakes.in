@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-3">
+    <div class="container mt-4">
+        <h1 class="h2">Dashboard</h1>
+
+        <hr>
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <strong>Total of {{pending_orders_count}} Order pending</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <b>Today Delivery</b>
+        <table class="table table-bordered table-responsive-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Sl no:</th>
+                    <th scope="col">Delivery Date</th>
+                    <th scope="col">Products</th>
+                    <th scope="col">Adddress</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in pending_delivery %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ order.delivery_date }}</td>
+                    <td>
+                        <ul>
+                            {% for product in order.cart.cartitem_set.all %}
+                            <li> {{product.product_name}} x {{product.quantity}}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td>{{ order.address }}</td>
+                    <td>
+                        {% if order.payment_method == 'cod' %}
+                        ₹ {{order.cart.subtotal }} Payment should be collected when delivering the item(s)
+                        {% else %}
+                        ₹ {{order.cart.subtotal }} pre payed through online
+
+                        {% endif %}
+                    </td>
+                    <td>{{ order.get_order_status_display }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Update Status</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <p class="alert alert-info m-2 text-center"> No Pending delivery for Today</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

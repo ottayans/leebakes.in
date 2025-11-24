@@ -1,0 +1,125 @@
+{% extends "dashboard/base.html" %}
+{% block contents %}
+<div class="container mt-3">
+    <div class="container mt-4">
+        <h1 class="h2">Order List</h1>
+        <hr>
+        <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        Filters
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                        <form method="GET" class="mb-3">
+                            <div class="row align-items-end">
+                                <div class="col-md-3">
+                                    <label for="status" class="form-label">Status:</label>
+                                    <select name="status" id="status" class="form-control">
+                                        <option {% if request.GET.status == '' %} selected {% endif %} value="">All</option>
+                                        <option {% if request.GET.status == 'pending' %} selected {% endif %} value="pending">Pending</option>
+                                        <option {% if request.GET.status == 'placed' %} selected {% endif %} value="placed">Placed</option>
+                                        <option {% if request.GET.status == 'processing' %} selected {% endif %} value="processing">Processing</option>
+                                        <option {% if request.GET.status == 'shipped' %} selected {% endif %} value="shipped">Shipped</option>
+                                        <option {% if request.GET.status == 'delivered' %} selected {% endif %} value="delivered">Delivered</option>
+                                        <option {% if request.GET.status == 'cancelled' %} selected {% endif %} value="cancelled">Cancelled</option>
+                                        <option {% if request.GET.status == 'declined' %} selected {% endif %} value="declined">Declined</option>
+                                        <!-- Add other status options here -->
+                                    </select>
+                                    
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="date" class="form-label">Date:</label>
+                                    <input type="date"  value="{{request.GET.date}}" name="date" id="date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="date" class="form-label">Delivery date:</label>
+                                    <input type="date" value="{{request.GET.delivey_date}}" name="delivey_date" id="date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary mt-4">Filter</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <!-- Order List -->
+        <h4>{{title|title}}</h4>
+        <table class="table table-bordered table-responsive-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Sl no:</th>
+                    <th scope="col">Created At</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Payment Method</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in order_list %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ order.created_at }}</td>
+                    <td>{{ order.address |linebreaks }}</td>
+                    <td>{{ order.get_payment_method_display }}</td>
+                    <td>{{ order.get_order_status_display }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'dashboard:order_detail' order.pk %}">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </a>
+                        
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <p class="alert alert-info m-2 text-center"> No Orders found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <nav aria-label="Order pagination">
+            <ul class="pagination justify-content-center">
+                {% if order_list.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo;</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ order_list.previous_page_number }}">{{
+                        order_list.previous_page_number }}</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ order_list.number }}</span>
+                </li>
+                {% if order_list.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ order_list.next_page_number }}">{{ order_list.next_page_number
+                        }}</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ order_list.paginator.num_pages }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+</div>
+{% endblock %}
